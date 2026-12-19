@@ -9,7 +9,7 @@ Standard library only (Python 3.7+). Every input is checked against the version 
 CRC32s from the zip directories, the code library's md5), and the patched library is checked after patching; on any
 mismatch nothing is installed. The game's files are copied as they are: the asset pack's data is merged into
 base.apk byte for byte (no recompression), the native libraries are extracted, libil2cpp.so gets the patch."""
-import hashlib, json, os, shutil, struct, sys, zipfile, zlib
+import hashlib, json, os, shutil, struct, subprocess, sys, zipfile, zlib
 
 PORT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -57,8 +57,6 @@ def find_inputs():
         except zipfile.BadZipFile:
             continue
         names = z.namelist()
-        if not [i for i in names if i.lower().endswith('.apk')]:
-            z.close()
         inner = [i for i in names if i.lower().endswith('.apk')]
         if inner and 'AndroidManifest.xml' not in names:          # a bundle of APKs (xapk / apks / apkm)
             for i in inner:
@@ -72,6 +70,7 @@ def find_inputs():
                 apks.append(out)
         else:
             apks.append(path)
+        z.close()
     found = {}
     for a in apks:
         try:
@@ -79,6 +78,8 @@ def find_inputs():
                 names = set(zz.namelist())
         except zipfile.BadZipFile:
             continue
+        if {META, PACK, IL2CPP}.issubset(names):
+            return dict(base=a, pack=a, libs=a)
         for role, key in (('base', META), ('pack', PACK), ('libs', IL2CPP)):
             if key in names and role not in found:
                 found[role] = a
@@ -197,16 +198,46 @@ def place_save(game):
     say('  your save from your phone was copied in')
 
 
+def standalone_inputs(path):
+    """Import only known Unity resources and stock native libraries. No Android app code."""
+    with open(os.path.join(HERE, 'play-files.json')) as f:
+        files = json.load(f)
+    with zipfile.ZipFile(path) as z:
+        names = z.namelist()
+        for n, (size, digest) in files.items():
+            if names.count(n) != 1 or z.getinfo(n).file_size != size:
+                raise Fail('Missing, duplicate or incompatible game file: ' + n)
+        code = z.read(IL2CPP)
+        if hashlib.sha256(code).hexdigest() != files[IL2CPP][1]:
+            raise Fail('Unsupported game code. Use the original 1.2.13 ARM64 build.')
+    return files, code
+
+
+def verify_contents(z, n, files):
+    digest = hashlib.sha256()
+    with z.open(n) as f:
+        for block in iter(lambda: f.read(1024 * 1024), b''):
+            digest.update(block)
+    if digest.hexdigest() != files[n][1]:
+        raise Fail('The game file does not match the Play version: ' + n)
+
+
 # ---------------------------------------------------------------- main
 def main():
     P = json.load(open(os.path.join(HERE, 'grimvalor-patch.json')))
     say('Grimvalor: setting the game up from your copy')
     found = find_inputs()
     say('  checking the game version')
+    standalone = len(set(found.values())) == 1
     check_version(found, P)
+    allowed = None
+    if standalone:
+        say('  installing from a single APK without phone transfer')
+        allowed, lib = standalone_inputs(found['base'])
+    else:
+        with zipfile.ZipFile(found['libs']) as libs:
+            lib = libs.read(IL2CPP)
     say('  patching the game code')
-    libs = zipfile.ZipFile(found['libs'])
-    lib = libs.read(IL2CPP)
     if hashlib.md5(lib).hexdigest() != P['libil2cpp']['md5_in']:
         raise Fail('The game code is a different version.\nThis port needs Grimvalor 1.2.13 from Google Play.')
     lib = apply_runs(lib, P['libil2cpp']['runs'])
@@ -217,18 +248,28 @@ def main():
         shutil.rmtree(new)
     os.makedirs(os.path.join(new, 'lib'))
     say('  writing the game folder (a few minutes: about 700 MB)')
-    merge_apk([(found['base'], lambda n: True), (found['pack'], lambda n: n.startswith('assets/'))],
-              os.path.join(new, 'base.apk'))
+    if standalone:
+        sources = [(found['base'], lambda n: n.startswith('assets/') and n in allowed)]
+    else:
+        sources = [(found['base'], lambda n: True), (found['pack'], lambda n: n.startswith('assets/'))]
+    merge_apk(sources, os.path.join(new, 'base.apk'))
     with zipfile.ZipFile(os.path.join(new, 'base.apk')) as z:      # the new APK's directory reads back
+        if standalone:
+            say('  verifying game assets')
+            for name in allowed:
+                if name.startswith('assets/'):
+                    verify_contents(z, name, allowed)
         for name in (META, PACK):
             if z.getinfo(name).file_size != P['checks']['base' if name == META else 'pack'][name]['size']:
                 raise Fail('writing base.apk failed')
-    for name in libs.namelist():
-        if name.startswith('lib/arm64-v8a/') and name.endswith('.so'):
-            data = lib if name == IL2CPP else libs.read(name)
-            with open(os.path.join(new, 'lib', os.path.basename(name)), 'wb') as o:
-                o.write(data)
-    libs.close()
+    with zipfile.ZipFile(found['libs']) as libs:
+        for name in (allowed if standalone else libs.namelist()):
+            if name.startswith('lib/arm64-v8a/') and name.endswith('.so'):
+                data = lib if name == IL2CPP else libs.read(name)
+                if standalone and name != IL2CPP and hashlib.sha256(data).hexdigest() != allowed[name][1]:
+                    raise Fail('Incompatible ARM64 library: ' + name)
+                with open(os.path.join(new, 'lib', os.path.basename(name)), 'wb') as o:
+                    o.write(data)
     shutil.copy(os.path.join(HERE, 'android_package.json'), new)
     shutil.copy(os.path.join(HERE, 'grimvalor-patches.txt'), os.path.join(new, 'lib'))
     # keep the player's saves and settings (game/data) when the port is set up again
@@ -248,8 +289,12 @@ def main():
 
 if __name__ == '__main__':
     try:
+        # A local install needs neither a phone connection nor the fetch helper.
+        if sys.argv[2:3] == ['--first-start'] and not candidates():
+            if subprocess.call([sys.executable, os.path.join(HERE, 'fetch.py'), PORT] + sys.argv[3:]):
+                sys.exit(2)
         main()
-    except Fail as e:
+    except (Fail, zipfile.BadZipFile) as e:
         shutil.rmtree(TMP, ignore_errors=True)
         shutil.rmtree(GAME + '.new', ignore_errors=True)
         say('\n' + str(e)); sys.exit(1)

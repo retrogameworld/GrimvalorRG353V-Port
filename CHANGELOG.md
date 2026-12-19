@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.1 (2026-12-19)
+- Install from a complete Grimvalor 1.2.13 ARM64 APK, split APKs or an APK bundle. Copy one source into `ports/grimvalor/` and start the port.
+- Local setup skips phone transfer and checks the standalone APK's game assets and native libraries against the Play build.
+- Wi-Fi and USB transfer read existing data without starting the game on the phone.
+- Act I works without a save. Full access still requires an existing purchase record. No game files or saves are included.
+- Existing installations skip setup. Back up `grimvalor/game/data/` and any custom `port.env` before updating.
+
 ## v1.0.0 (2026-12-10)
 - First release: Grimvalor 1.2.13 for Android on the RG353V (ArkOS 2.0, PortMaster 2026.11).
 - The first start copies the game and its save from the player's phone (Wi-Fi or USB, adb built for the handheld)

@@ -3,7 +3,7 @@
   <game>
     <path>./Grimvalor.sh</path>
     <name>Grimvalor</name>
-    <desc>Grimvalor, the dark action platformer by Direlight: fight through the forgotten kingdom of Vallaris. The game's own Android build run natively through portmaster-unity's ua_host, without Google's services. Needs your own copy of the game (1.2.13 from Google Play): the first start copies it from your phone.</desc>
+    <desc>Grimvalor, the dark action platformer by Direlight: fight through the forgotten kingdom of Vallaris. The game's own Android build run natively through portmaster-unity's ua_host, without Google's services. Needs your own copy of the game (1.2.13 from Google Play): copy your APK into the port folder or transfer from a phone.</desc>
     <image>./images/Grimvalor.png</image>
     <developer>Direlight</developer>
     <publisher>Direlight</publisher>

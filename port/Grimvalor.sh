@@ -24,19 +24,17 @@ source $controlfolder/control.txt
 get_controls
 
 GAMEDIR="/$directory/ports/grimvalor"
-cd "$GAMEDIR"
+cd "$GAMEDIR" || exit 1
 
 # First start: the game set up from the player's own copy (install/install.py builds game/ from their APKs)
 if [ ! -f "$GAMEDIR/game/.installed" ]; then
   printf "\033c" > $CUR_TTY
-  # no game files in the folder yet: the screen that copies them from the player's phone (Wi-Fi or USB)
-  if ! python3 "$GAMEDIR/install/fetch.py" "$GAMEDIR" $CUR_TTY; then
-    printf "\033c" > $CUR_TTY
+  printf "\033[0;37mGrimvalor: first start\n\n" > $CUR_TTY
+  python3 "$GAMEDIR/install/install.py" "$GAMEDIR" --first-start "$CUR_TTY" 2>&1 | tee -a "$GAMEDIR/install.log" > "$CUR_TTY"
+  if [ "${PIPESTATUS[0]}" = 2 ]; then
+    printf "\033c" > "$CUR_TTY"
     exit 1
   fi
-  printf "\033c" > $CUR_TTY
-  printf "\033[0;37mGrimvalor: first start\n\n" > $CUR_TTY
-  python3 "$GAMEDIR/install/install.py" "$GAMEDIR" 2>&1 | tee -a "$GAMEDIR/install.log" > $CUR_TTY
   if [ ! -f "$GAMEDIR/game/.installed" ]; then
     printf "\n\nSee ports/grimvalor/install.log. Closing in 20 s.\033[0m" > $CUR_TTY
     sleep 20

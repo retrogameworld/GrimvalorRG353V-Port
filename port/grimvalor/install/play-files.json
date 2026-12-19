@@ -1,0 +1,162 @@
+{
+ "assets/bin/Data/Managed/Metadata/global-metadata.dat": [
+  8751324,
+  "6d084a22f479ae6347bf9549d2bc756072b71787c5e682edcb18a2749d6fa9e6"
+ ],
+ "assets/bin/Data/Managed/Resources/mscorlib.dll-resources.dat": [
+  337563,
+  "c5baa176a5b72cd545266340e42102d393a5e43d38c95796bc828918bb95277f"
+ ],
+ "assets/bin/Data/Resources/unity default resources": [
+  3750676,
+  "a2d348b7877234457f9ba80958d7fe0eadeee68511a8c009135e54c12e898751"
+ ],
+ "assets/bin/Data/RuntimeInitializeOnLoads.json": [
+  1237,
+  "ea02cae889fd5e5cbb240572b8707b3d60055342c021b1b664e165981d0edf74"
+ ],
+ "assets/bin/Data/ScriptingAssemblies.json": [
+  3705,
+  "fee33cde6bffebf9a6239cf1536d4dd4a6e9f18b9b40a7c37c12572263a17d27"
+ ],
+ "assets/bin/Data/boot.config": [
+  195,
+  "0ada18566991b9830808e96cfcbaea196c51912724b4d4fa7ddca423237925f0"
+ ],
+ "assets/bin/Data/data.unity3d": [
+  1197401,
+  "8f28a241223ba847007fecc737c7f8680a06565529633ecc3813cb48e1b3fc3c"
+ ],
+ "assets/bin/Data/datapack.unity3d": [
+  589981706,
+  "6899fe9c047ce474383217f3af42fb349be34bde3f982531275bd76b7176c60d"
+ ],
+ "assets/bin/Data/resources.resource": [
+  64336160,
+  "ae8a2281958df86ecf9b7e4965b3c167b00ddd8139fcec9929312e08f8ab8693"
+ ],
+ "assets/bin/Data/sharedassets10.resource": [
+  220192,
+  "ca1dcea1bd60855a16aeb8ece857a4ace84149c63253bc01e33d56e25d32f9a5"
+ ],
+ "assets/bin/Data/sharedassets11.resource": [
+  228896,
+  "bf4f3b9189bb322a5b5dd44680a2ad07de94db9bcd5286c8509d322d1f86eb1d"
+ ],
+ "assets/bin/Data/sharedassets12.resource": [
+  179648,
+  "ca4065291d62050b9e085fe012891e46c9ef493b1690bcc94d43f29fad50dbad"
+ ],
+ "assets/bin/Data/sharedassets13.resource": [
+  218720,
+  "317fecd638619ccfd53c5e4ada81460eb3c553ed240329e76610e34dd5426b41"
+ ],
+ "assets/bin/Data/sharedassets14.resource": [
+  236160,
+  "ea4cc3a416d1bcdf6448d19cc021bebd1a0b29573304d704a3de8e252d4c9307"
+ ],
+ "assets/bin/Data/sharedassets15.resource": [
+  297056,
+  "3f3f268a12b26f01db48c150d88c0547779561fcab4c5adf7bffe9eaa7483c54"
+ ],
+ "assets/bin/Data/sharedassets16.resource": [
+  336960,
+  "65a62457e42948859237d79c6a3fd3f384c96b227fcbea26787a1cd41749ba0a"
+ ],
+ "assets/bin/Data/sharedassets17.resource": [
+  738848,
+  "cee9d49f99b90bf293a763bf0163276711bf08aeb650a90bc908d3e445fbe078"
+ ],
+ "assets/bin/Data/sharedassets18.resource": [
+  1102816,
+  "0f8e3dd7369a93933e31fef913a3a5a6118f6b13682333cf557634a8be85c35d"
+ ],
+ "assets/bin/Data/sharedassets19.resource": [
+  393664,
+  "e6fccde836ce23335c004b5e80b0952996ce4c4c62fcbfcbf81951d926823155"
+ ],
+ "assets/bin/Data/sharedassets21.resource": [
+  1093568,
+  "df7ba41e6e4ba361cb3f0fa9bc4ebfa4e4c15fe1b7234660f3851bafef83ecfb"
+ ],
+ "assets/bin/Data/sharedassets26.resource": [
+  643200,
+  "66f7019fa3143353cec23a9289415b7b6324faaefe7fc9baf055a80745c94ec2"
+ ],
+ "assets/bin/Data/sharedassets30.resource": [
+  143904,
+  "f270efcd75e1682db73727e25a66ad78a7008b98ca212b4a3f5c0ee79417fff8"
+ ],
+ "assets/bin/Data/sharedassets32.resource": [
+  587296,
+  "7b06d563d345cb2c7275ad18b008a963797cd4c25e0d22b096959b6d7b1a9563"
+ ],
+ "assets/bin/Data/sharedassets37.resource": [
+  268384,
+  "413b03ad4bec5c8d0b08492fce6e72e81427ef29c47e94178676d9084a21332d"
+ ],
+ "assets/bin/Data/sharedassets4.resource": [
+  1691488,
+  "a22bf14541c27425299a405a60b73275d0db3049c564c681f703b06458f56c3f"
+ ],
+ "assets/bin/Data/sharedassets45.resource": [
+  49472,
+  "566a03746fb2df690c1268775a0bd9047079548f317e63ba7a28d9efe565a24f"
+ ],
+ "assets/bin/Data/sharedassets48.resource": [
+  394976,
+  "995443bcb1178d8e9a1738685607b2a30ae794cbabfeb3d8ff5583146f6aba65"
+ ],
+ "assets/bin/Data/sharedassets57.resource": [
+  411200,
+  "239bd01fb027a50274ae0c158e0317c6839df5848b7d12bd42fb578b89a1ad2e"
+ ],
+ "assets/bin/Data/sharedassets58.resource": [
+  211840,
+  "f87347c668e8c47033e5f6dd8aab7199d3bb59f9c4b5d908c39c78acaa59fdb8"
+ ],
+ "assets/bin/Data/sharedassets9.resource": [
+  605632,
+  "56a661c0c1f262f181328b748c2fa6fae1f513bad19df2920c34ba676550b721"
+ ],
+ "assets/bin/Data/unity_app_guid": [
+  36,
+  "126c85878c81288f26797ab1cab618b6533cbde4cf8ceff53c377de1b6fcf92f"
+ ],
+ "assets/dexopt/baseline.prof": [
+  1293,
+  "ce2bc8e4232d6b339a5440176ba3bff33d715ef88da600af0048d035f3269798"
+ ],
+ "assets/dexopt/baseline.profm": [
+  144,
+  "6a7ae305ef6a9047bfbaa8289bc44cf4bfd698bbcf4036c1cdf4c1738bda408a"
+ ],
+ "assets/google-services-desktop.json": [
+  993,
+  "934abe5d9f8d1363833873f7353e0f4195b4206cb87926a0d66953acc63f6c02"
+ ],
+ "lib/arm64-v8a/libFirebaseCppAnalytics.so": [
+  51296,
+  "1d4dcbb54c5135d266106c3ccbeb43b63b49e0d8e4e7e8969999f23972b8deca"
+ ],
+ "lib/arm64-v8a/libFirebaseCppApp-13_14_0.so": [
+  4188520,
+  "7db14c1302d7490cc51c9aee6fb8a88455bf4d81cfc86e02727293b0e1334284"
+ ],
+ "lib/arm64-v8a/libdatastore_shared_counter.so": [
+  7112,
+  "d3e48717c9aa147e0ab21063ba0e8e0211cabf8bf40b222640829519edbf58e1"
+ ],
+ "lib/arm64-v8a/libil2cpp.so": [
+  57192968,
+  "4376a6f0fa92e9ddb23b2285de7f79c2ff9d0b412f611378d42791226b1a7d84"
+ ],
+ "lib/arm64-v8a/libmain.so": [
+  6696,
+  "4807db939ffda48ca6286728edf3e16c958fcdece69361a1edce74bc37d8e89f"
+ ],
+ "lib/arm64-v8a/libunity.so": [
+  21760272,
+  "0ce43c9a580e0f3dedee2fba8b7e6c84e0a99199d2058a7eab77626117f0fc37"
+ ]
+}

@@ -8,8 +8,16 @@ buttons and without Google's services.
 ![Grimvalor on the RG353V](images/preview.png)
 
 **No game files are or will be included.** You need your own copy of **Grimvalor 1.2.13 for Android** from Google
-Play. On the first start the port copies it from your phone over Wi-Fi (or USB), checks that it's the right version,
-and sets the game up. Please support the developer: the full game is a one-time purchase in the Play version.
+Play. Copy a complete ARM64 APK or a bundle to `ports/grimvalor/`. If no files are present, the installer
+offers phone transfer over Wi-Fi or USB. No character or phone launch is required to install.
+The Play version includes Act I and uses a one-time purchase for the full game.
+
+## What's new in v1.0.1 (2026-12-19)
+- Copy a complete Grimvalor 1.2.13 ARM64 APK to `ports/grimvalor/` for setup without a phone. The installer checks the Unity assets and native libraries against the Play build.
+- Split APKs and bundles still work. Use one source at a time.
+- Wi-Fi and USB transfer read existing data without opening the game on the phone. Access to the full game still requires your existing purchase record.
+
+**Already playing?** Back up `grimvalor/game/data/` and any changes to `port.env` before extracting the ZIP. Your installed game skips setup. This update changes first-time installation only.
 
 ## What's new in v1.0.0 (2026-12-10)
 - First release, tested on the RG353V (ArkOS 2.0, PortMaster 2026.11).
@@ -34,16 +42,15 @@ the result in its own save on your phone (Google Play confirmed the purchase: "f
 unlocks anything itself: it copies your save from your phone, and the game plays as that save says, as it does on
 a phone without internet. Without a save (or if you haven't bought it) you play the trial.
 
-So on your phone: **install Grimvalor, buy the full game if you want it, and open the game once with internet until
-the main menu.** You don't need to play: the save is written on that first start. If you played on the phone, your
-characters and progress come along too.
+The installer cannot check a Google account. It reads the existing purchase record if one is available.
+If you install from just an APK, the title screen shows **Unlock Full Game**. This is expected for Act I.
+For full access, import your existing purchase record during setup by using phone transfer or copying your own
+db folder alongside your APK. The port cannot process purchases.
 
 ## Requirements
-- **Grimvalor 1.2.13 for Android from Google Play** (package `com.direlight.grimvalor`, version code 76) on your
-  phone. Another version is refused with a message: the port's changes are made for this one.
-- **The phone and the handheld on the same Wi-Fi**, or a USB cable (see below).
-- **A 64-bit ARM handheld with PortMaster**, Python 3 (ArkOS has it), and about 1.5 GB free for the setup
-  (700 MB stay).
+- Grimvalor 1.2.13 from Google Play, ARM64, version code 76. Use the matching unmodified game code.
+- A 64-bit ARM handheld with PortMaster and Python 3. Allow 2.5 GB free before copying a bundle.
+- Phone transfer is optional.
 
 | | |
 |---|---|
@@ -54,14 +61,21 @@ characters and progress come along too.
 1. **Download** `GrimvalorRG353V-Port-<version>.zip` from [Releases](../../releases).
 2. **Unzip it into your ports folder** (on ArkOS `roms/ports/` or `roms2/ports/`): you get `Grimvalor.sh`, the
    `grimvalor` folder, and `images/Grimvalor.png` for the Ports menu.
-3. **On your phone:** Settings > Developer options > **Wireless debugging**: on. (No Developer options? Settings >
+3. **Local install** - Copy your complete APK or bundle to `ports/grimvalor/` and start Grimvalor.
+   Setup uses it directly. See below for split files.
+
+### Optional phone transfer
+
+Leave out the local files to use this option.
+
+1. **On your phone** - Settings > Developer options > **Wireless debugging**: on. (No Developer options? Settings >
    About phone > Software information: tap "Build number" 7 times.)
-4. **Start Grimvalor** from Ports. The first start shows the setup screen:
+2. **Start Grimvalor** from Ports. The first start shows the setup screen:
    - choose **Wi-Fi**, enter the phone's **IP address & Port** shown on its Wireless debugging screen (the
      handheld fills in the first part of the address; usually only the last number changes);
    - the first time, the phone isn't paired yet: on the phone tap **Pair device with pairing code** and enter the
      port and the 6-digit code it shows;
-   - the port copies the game (about 700 MB: a minute or two) and your save, tells you whether the full game is
+   - the port copies the game (about 700 MB: a minute or two) and any existing save, tells you whether the full game is
      unlocked, and sets the game up (about a minute). Then the game starts.
 
    Buttons on the setup screen: d-pad Left / Right picks a number, Up / Down changes it (L1 / R1 by 10), A confirms,
@@ -73,7 +87,7 @@ every cable allows: Wi-Fi is the easier way.
 
 **Copying the files yourself:** you can also put your APK files into `ports/grimvalor/` (the folder the APK has
 on your phone: `base.apk`, `split_UnityDataAssetPack.apk` and `split_config.arm64_v8a.apk`, loose or in a folder, or
-an `.xapk` / `.apks`), with your save's `db` folder (`Android/data/com.direlight.grimvalor/files/db` on the phone),
+an `.xapk` / `.apks`), optionally with your save's `db` folder (`Android/data/com.direlight.grimvalor/files/db` on the phone),
 before the first start: the setup then uses them.
 
 If something is wrong (another version, no connection) the screen says so; `ports/grimvalor/install.log` has the
@@ -96,10 +110,10 @@ the full size, remove the `#` before `GRIMVALOR_FULL_RES=1` in `ports/grimvalor/
 
 ## How it works
 The game is Unity 6000.3 (IL2CPP) for Android. The port runs its own player (`libunity.so`, `libil2cpp.so`) with
-portmaster-unity's `ua_host`, which stands in for Android. The setup copies your APKs from the phone with `adb`
+portmaster-unity's `ua_host`, which stands in for Android. Setup uses local files when available. For phone transfers it copies your APKs with `adb`
 (Android's own tool, built for 64-bit ARM Linux from the open-source
-[android-tools](https://github.com/nmeum/android-tools) 37.0.1: `tools/adb/`), merges the game's data pack into its
-APK unchanged, and patches `libil2cpp.so`: a list of instruction changes plus a little code of the port's own
+[android-tools](https://github.com/nmeum/android-tools) 37.0.1: `tools/adb/`). The installer extracts the required assets and native libraries, then applies the port changes to `libil2cpp.so`
+using a list of instruction changes and code from the port
 (`tools/nav/nav.c`: the console-style menus, the FPS counter and frame-rate options, the tab names), applied after
 checking the game's files. The patch holds only the port's own bytes, nothing of the game's. `tools/` has everything
 used to make it.

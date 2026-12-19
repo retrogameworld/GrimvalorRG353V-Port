@@ -288,7 +288,10 @@ def pull(dev, src, dst, size, label):
 def unlocked(path):
     """ClientData field 10 (fullGameUnlocked), as the game recorded it; None if unreadable."""
     try:
-        b = open(path, 'rb').read()
+        with open(path, 'rb') as f:
+            b = f.read()
+        if not b:
+            return None
     except OSError:
         return None
     i = 0
@@ -313,20 +316,20 @@ def unlocked(path):
             elif t == 5:
                 i += 4
             elif t == 2:
-                n = var()                               # (not i += var(): that reads i before var() moves it)
+                n = var()
                 i += n
             else:
                 return None
     except IndexError:
         return None
-    return False
+    return False if i == len(b) else None
 
 
 def fetch(dev):
     paths = [l[8:].strip() for l in sh(dev, 'pm path %s' % PKG).splitlines() if l.startswith('package:')]
     if not paths:
         choose(['Grimvalor is not installed on this phone.', '',
-                'Install it from Google Play, open it once (until the main menu),',
+                'Install Grimvalor 1.2.13 from Google Play,',
                 'then start the port again.'], ['OK'])
         return False
     m = re.search(r'versionName=(\S+)', sh(dev, 'dumpsys package %s' % PKG))
@@ -338,6 +341,9 @@ def fetch(dev):
     dest = os.path.join(OUT, 'Grimvalor %s' % ver)
     os.makedirs(dest, exist_ok=True)
     need = [p for p in paths if re.search(r'/(base|split_UnityDataAssetPack|split_config\.arm64_v8a)\.apk$', p)]
+    if not need:
+        choose(['No compatible APK files found.'], ['OK'])
+        return False
     for n, p in enumerate(need, 1):
         size = int((sh(dev, 'stat -c %%s %s' % p).strip() or '0').split()[0] or 0)
         label = ['Copying Grimvalor %s from your phone (%d of %d)' % (ver, n, len(need))]
@@ -345,21 +351,24 @@ def fetch(dev):
             choose(['Copying %s failed (see install.log).' % os.path.basename(p)], ['OK'])
             return False
     db = '/sdcard/Android/data/%s/files/db' % PKG
-    state = None
-    if 'clientdata' in sh(dev, 'ls %s 2>/dev/null' % db):
-        show(['Copying your save...'])
+    # Only read data that exists already. No activity launch or sign-in.
+    listing = sh(dev, 'ls %s 2>&1' % db)
+    msg = ['No existing purchase record found. Act I is available.']
+    if 'clientdata' in listing.split():
+        show(['Copying existing game data...'])
         adb('-s', dev, 'pull', db, dest, timeout=120)
         state = unlocked(os.path.join(dest, 'db', 'clientdata'))
-    if state is True:
-        msg = ['Copied. Your save has the FULL GAME unlocked.']
-    elif state is False:
-        msg = ['Copied. Your save has the trial (Act I): the full game is not', 'bought on this phone yet.',
-               'Bought it? Open Grimvalor on the phone once with internet,', 'then start the port again.']
-    else:
-        msg = ['Copied, without a save: the port plays the trial (Act I).',
-               'Bought the full game? Open Grimvalor on the phone once (until the',
-               'main menu), delete ports/grimvalor/game, and start the port again.']
-    choose(msg + ['', 'Next: the game is set up (about a minute).'], ['OK'])
+        if state is True:
+            msg = ['The existing phone record shows the full game.']
+        elif state is False:
+            msg = ['The existing record shows Act I only.']
+        else:
+            msg = ['Could not read the existing purchase record.',
+                   'Check Android file access or use a local backup.']
+    elif any(error in listing.lower() for error in ('denied', 'not permitted', 'timed out', 'offline', 'error:')):
+        msg = ['Phone storage could not be read.',
+               'No purchase status could be confirmed.']
+    choose(msg + ['', 'Continue with installation.'], ['OK'])
     return True
 
 
