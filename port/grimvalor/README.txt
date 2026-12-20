@@ -1,5 +1,16 @@
-Grimvalor for RG353V - v1.0.1
+Grimvalor for RG353V - v1.0.2
 
+Updating an existing port
+Close the game and replace only Grimvalor.sh in your ports folder.
+Keep your settings and saves. You can skip setup.
+
+RG353V performance
+The default 512x384 mode now limits the GPU to 600 MHz to reduce heat.
+The launcher restores the previous limit on exit. Combat effects can
+still cause dips below 60 FPS. To keep the original GPU settings,
+set GRIMVALOR_GPU_LIMIT=0 in ports/grimvalor/port.env.
+
+First installation
 Extract the installer ZIP into the ArkOS ports folder. Use one source.
 
 Local installation

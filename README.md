@@ -12,12 +12,20 @@ Play. Copy a complete ARM64 APK or a bundle to `ports/grimvalor/`. If no files a
 offers phone transfer over Wi-Fi or USB. No character or phone launch is required to install.
 The Play version includes Act I and uses a one-time purchase for the full game.
 
+## What's new in v1.0.2 (2026-12-20)
+
+The RG353V launcher now limits the GPU to 600 MHz during standard 512x384 play and restores the previous
+limit on exit. In a short test on one RG353V, the chip ran about 2°C cooler over the same stretch of the
+opening level. Movement averaged close to 60 FPS in both runs. Heavy combat effects still dipped to about 52 FPS.
+
+**Already playing?** Close the game and copy only `Grimvalor.sh` from the
+[release ZIP](https://github.com/retrogameworld/GrimvalorRG353V-Port/releases/download/v1.0.2/GrimvalorRG353V-Port-v1.0.2.zip)
+into your ports folder. This preserves your settings and saves. You can skip APK setup and phone transfer.
+
 ## What's new in v1.0.1 (2026-12-19)
 - Copy a complete Grimvalor 1.2.13 ARM64 APK to `ports/grimvalor/` for setup without a phone. The installer checks the Unity assets and native libraries against the Play build.
 - Split APKs and bundles still work. Use one source at a time.
 - Wi-Fi and USB transfer read existing data without opening the game on the phone. Access to the full game still requires your existing purchase record.
-
-**Already playing?** Back up `grimvalor/game/data/` and any changes to `port.env` before extracting the ZIP. Your installed game skips setup. This update changes first-time installation only.
 
 ## What's new in v1.0.0 (2026-12-10)
 - First release, tested on the RG353V (ArkOS 2.0, PortMaster 2026.11).
@@ -30,7 +38,7 @@ The Play version includes Act I and uses a one-time purchase for the full game.
 | Full game | bought in the app, checked with Google Play | your phone's save says whether you bought it (see below); without it, the game's own trial (Act I) |
 | Menus | touch, or a pad cursor like a mouse | console-style: the d-pad moves between buttons and sliders, **A** chooses, **B** goes back, **L1 / R1** switch the pause menu's tabs; the pause menu's tab names bigger |
 | Options > Graphics Settings | resolution, texture and shader quality | an **FPS counter** (top left) and the **frame rate: 60 or 30** |
-| Picture | phone resolution, real-time shadows | the handheld's 640x480, drawn at 80 % and scaled up (it keeps big fights near 60 fps within the handheld's heat budget), no real-time shadows |
+| Picture | phone resolution, real-time shadows | 512x384 scaled to 640x480 by default, no real-time shadows |
 | Sound | | music a little lower against the sound effects; a tap sound when moving through menus |
 
 The game itself is unchanged: its levels, saves and music. Every change to its code is listed in
@@ -101,12 +109,15 @@ details. Your saves are kept in `grimvalor/game/data/`; setting the game up agai
 | Pause | **Start** |
 | Quit | **Select + Start** |
 
-**Options > Graphics Settings:** the FPS counter (top left) and the frame rate. 60 is the default; 30 is steady in
-the biggest fights and runs cooler.
+**Options > Graphics Settings** lets you show the FPS counter and choose a target of 60 FPS (default) or 30 FPS.
 
-**The sharper picture:** the port draws the game at 80 % (512x384) and the handheld's GPU scales it up: the GPU's
-lower heat lets the CPU run faster, which big fights need (about 50 fps at the full size, close to 60 at 80 %). For
-the full size, remove the `#` before `GRIMVALOR_FULL_RES=1` in `ports/grimvalor/port.env`.
+**Display and heat** - The default mode scales 512x384 to 640x480 and keeps the CPU limit at 1608 MHz.
+The launcher applies the 600 MHz GPU limit only when the current limit is 800 MHz and the driver lists
+600 MHz as an available speed. To change the defaults, add or uncomment a line in `ports/grimvalor/port.env`
+and restart the game.
+
+- `GRIMVALOR_GPU_LIMIT=0` keeps the original GPU limit at the default resolution.
+- `GRIMVALOR_FULL_RES=1` draws at 640x480 for a sharper picture and skips the GPU limit. Frame rates may drop in fights.
 
 ## How it works
 The game is Unity 6000.3 (IL2CPP) for Android. The port runs its own player (`libunity.so`, `libil2cpp.so`) with

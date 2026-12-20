@@ -63,10 +63,8 @@ export UA_SDK_INT=26   # Android 8.0: Unity 6000.3's audio then takes OpenSL ES 
 export UA_FPS=10       # a frame-rate line every 10 s in log.txt
 export UA_DPAD_STICK=${UA_DPAD_STICK:-0}   # the d-pad stays a d-pad (the game moves and navigates with it itself)
 export UA_AUDIO_RATE=${UA_AUDIO_RATE:-44100}   # the game mixes at the output's own rate (no resampling)
-# the picture drawn at 80 % (512x384) and scaled up to the screen by a present thread of the host's (the one
-# path that shows only finished frames on this Mali): the GPU's lower heat leaves room for the CPU at 1608 MHz,
-# which big fights need (steady 60 at about 82 C where the full picture at 1608 throttled to 54-58 fps).
-# The full-resolution picture (sharper, fights about 50 fps): GRIMVALOR_FULL_RES=1 in port.env
+# Draw at 512x384 and scale to the panel using the present thread.
+# Set GRIMVALOR_FULL_RES=1 in port.env to render at full resolution.
 [ -f port.env ] && source port.env
 if [ "${GRIMVALOR_FULL_RES:-0}" = 1 ]; then
   CPUMAX=${GRIMVALOR_CPUMAX:-1416000}
@@ -77,9 +75,8 @@ else
 fi
 chmod +x ua_host64
 
-# GPU and memory at full clock while it runs, the CPU capped (CPUMAX above: 1608 MHz, 1416 with the full picture):
-# the game needs about one core, and the cap keeps the SoC out of heavy thermal throttling (at 1800 MHz the Mali-G52
-# was cut back to 300-600 MHz above 70 C and the game fell to 40-45 fps); all put back after
+# Use the performance governors and cap CPU speed. The GPU limit below applies only
+# to the standard scaled mode. Restore the system settings after play.
 GOV=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)
 # restored at exit: the hardware maximum (heat throttling lowers what scaling_max_freq reads, so a saved value
 # could leave the CPU capped after a hot session)
@@ -94,7 +91,25 @@ echo performance | $ESUDO tee $GPUGOV $DMCGOV > /dev/null 2>&1
 $GPTOKEYB2 "ua_host64" &   # Select+Start quits; the game reads the pad itself
 pm_platform_helper "$GAMEDIR/ua_host64"
 # the log goes to memory while it runs, copied over after
-./ua_host64 "$GAMEDIR/game" > /tmp/grimvalor-log.txt 2>&1
+# The RG353V has spare GPU capacity here. Limit heat while the CPU handles combat.
+# Set GRIMVALOR_GPU_LIMIT=0 in port.env to use the original GPU settings.
+# Run in a subshell to leave PortMaster's EXIT trap intact.
+(
+  gv_gpu_dir=${GPUGOV%/governor}
+  gv_restore_gpu() {
+    printf '%s\n' "$gv_old_max" | $ESUDO tee "$gv_gpu_dir/max_freq" >/dev/null
+  }
+  if [ "${GRIMVALOR_GPU_LIMIT:-1}" = 1 ] && [ "${GRIMVALOR_FULL_RES:-0}" != 1 ] &&
+     [ "$UA_RENDER_SCALE" = 0.8 ] && [ "$CPUMAX" = 1608000 ] &&
+     [ -n "$OLDGPU" ] && [ -r "$gv_gpu_dir/max_freq" ] &&
+     read -r gv_old_max < "$gv_gpu_dir/max_freq" && [ "$gv_old_max" = 800000000 ] &&
+     grep -qw 600000000 "$gv_gpu_dir/available_frequencies" 2>/dev/null; then
+    trap gv_restore_gpu EXIT
+    trap 'exit 130' HUP INT TERM
+    printf '%s\n' 600000000 | $ESUDO tee "$gv_gpu_dir/max_freq" >/dev/null
+  fi
+  ./ua_host64 "$GAMEDIR/game"
+) > /tmp/grimvalor-log.txt 2>&1
 cp /tmp/grimvalor-log.txt "$GAMEDIR/log.txt" 2>/dev/null
 mkdir -p "$GAMEDIR/logs" && cp /tmp/grimvalor-log.txt "$GAMEDIR/logs/log-$(date +%Y%m%d-%H%M%S).txt" 2>/dev/null
 ls -1t "$GAMEDIR"/logs/log-*.txt 2>/dev/null | tail -n +11 | xargs -r rm -f

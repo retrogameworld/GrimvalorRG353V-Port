@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.2 (2026-12-20)
+- Limit the GPU to 600 MHz during standard 512x384 play on the RG353V to reduce heat. The launcher restores the previous limit on exit.
+- Keep the original GPU settings in full-resolution mode or when `GRIMVALOR_GPU_LIMIT=0` is set in `grimvalor/port.env`.
+- Existing installations only need the new `Grimvalor.sh`. APK verification, purchase checks and saves are unchanged.
+
 ## v1.0.1 (2026-12-19)
 - Install from a complete Grimvalor 1.2.13 ARM64 APK, split APKs or an APK bundle. Copy one source into `ports/grimvalor/` and start the port.
 - Local setup skips phone transfer and checks the standalone APK's game assets and native libraries against the Play build.
